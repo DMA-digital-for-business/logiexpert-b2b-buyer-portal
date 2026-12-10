@@ -16,10 +16,29 @@ const storeFrontToken = `mutation storeFrontToken($storeFrontTokenData: Customer
   }
 }
 `;
+
+const getProxyStorefrontToken = async (endpoint: string): Promise<string> => {
+  const { origin } = window.location;
+  const url = new URL(endpoint, origin);
+  if (origin === 'null' || url.origin !== origin) {
+    throw new Error('The storefront token endpoint must be same-origin');
+  }
+
+  const response = await fetch(url, { method: 'POST', mode: 'same-origin', redirect: 'error' });
+  if (!response.ok) throw new Error(`Storefront token request failed: ${response.status}`);
+
+  const { token } = await response.json();
+  if (typeof token !== 'string' || !token) throw new Error('Storefront token is missing');
+  return token;
+};
+
 export const getBCGraphqlToken = (data: Partial<ApiTokenConfig>): Promise<string> | undefined => {
   if (platform !== 'bigcommerce') {
     return undefined;
   }
+  const endpoint = window.B3?.setting?.storefront_token_url;
+  if (endpoint) return getProxyStorefrontToken(endpoint);
+
   return B3Request.graphqlB2B({
     query: storeFrontToken,
     variables: { storeFrontTokenData: convertObjectOrArrayKeysToCamel(data) },
