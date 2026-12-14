@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useParams } from 'react-router';
 import copy from 'copy-to-clipboard';
 import {
   buildCompanyStateWith,
@@ -26,10 +26,7 @@ import { CompanyStatus, CustomerRole, UserTypes } from '@/types';
 
 import QuoteDetail from './index';
 
-vitest.mock('react-router-dom', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('react-router-dom')>()),
-  useParams: vitest.fn(),
-}));
+vitest.mock('react-router');
 
 vitest.mock('copy-to-clipboard', () => ({ default: vitest.fn() }));
 
@@ -161,6 +158,7 @@ describe('when the user is not logged in', () => {
     vitest.mocked(useParams).mockReturnValue({ id: quoteId });
 
     const { user } = renderWithProviders(<QuoteDetail />, {
+      useStoreLocale: true,
       preloadedState: {
         company: buildCompanyStateWith({ customer: { role: CustomerRole.GUEST } }),
         storeInfo: buildStoreInfoStateWith('WHATEVER_VALUES'),
@@ -215,7 +213,7 @@ describe('when the user is logged in', () => {
 describe('when the user is a B2B customer', () => {
   const approvedB2BCompany = buildCompanyStateWith({
     companyInfo: { status: CompanyStatus.APPROVED },
-    customer: { userType: UserTypes.MULTIPLE_B2C },
+    customer: { role: CustomerRole.SENIOR_BUYER, userType: UserTypes.MULTIPLE_B2C },
   });
 
   const storeInfoWithDateFormat = buildStoreInfoStateWith({ timeFormat: { display: 'j F Y' } });

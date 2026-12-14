@@ -142,6 +142,9 @@ const noAddress = buildAddressWith({
   phoneNumber: '',
 });
 
+const sameAddressCheckbox = () =>
+  screen.getByRole('checkbox', { name: 'My shipping address is the same as my billing address' });
+
 const buildQuoteInfoStateWith = builder<QuoteInfoState & PersistPartial>(() => ({
   draftQuoteList: bulk(buildDraftQuoteItemWith, 'WHATEVER_VALUES').times(
     faker.number.int({ min: 1, max: 12 }),
@@ -926,6 +929,7 @@ describe('when a shipping address is added and then saved', () => {
     });
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit info' }));
+    await userEvent.click(sameAddressCheckbox());
 
     const shippingFields = screen.getByRole('group', { name: 'Shipping' });
 
@@ -1066,6 +1070,7 @@ describe('when the user is a B2B customer', () => {
   describe('when opening the "Add to quote" panel', () => {
     it('shows 3 rows in the quick add', async () => {
       const quoteInfo = buildQuoteInfoStateWith({
+        draftQuoteList: [],
         draftQuoteInfo: {
           contactInfo: { email: customerEmail },
           billingAddress: noAddress,
@@ -1091,6 +1096,7 @@ describe('when the user is a B2B customer', () => {
     describe('when "show more rows" is clicked', () => {
       it('shows 3 more rows in the quick add', async () => {
         const quoteInfo = buildQuoteInfoStateWith({
+          draftQuoteList: [],
           draftQuoteInfo: {
             contactInfo: { email: customerEmail },
             billingAddress: noAddress,
@@ -2162,11 +2168,11 @@ describe('when the user is a B2B customer', () => {
 
       await userEvent.click(await screen.findByRole('button', { name: /Submit/i }));
 
-      await waitFor(() => {
-        expect(
-          screen.getByText('Please enter a message before submitting your quote'),
-        ).toBeVisible();
-      });
+      const message = screen.getByRole('textbox', { name: /Message for your quote request/ });
+      expect(message).toBeInvalid();
+      expect(message).toHaveAccessibleDescription(
+        'Please enter a message before submitting your quote',
+      );
 
       expect(createQuote).not.toHaveBeenCalled();
       expect(window.b2b.callbacks.dispatchEvent).not.toHaveBeenCalled();
@@ -4693,6 +4699,7 @@ describe('when the user is a B2B customer', () => {
     it('should submit the quote with the billing address id as 0 when default billing address modified', async () => {
       renderWithProviders(<QuoteDraft setOpenPage={vi.fn()} />, getPreloadedState());
       await userEvent.click(screen.getByRole('button', { name: 'Edit info' }));
+      await userEvent.click(sameAddressCheckbox());
 
       const billingFields = screen.getByRole('group', { name: 'Billing' });
       await userEvent.type(
@@ -4745,9 +4752,7 @@ describe('when the user is a B2B customer', () => {
       );
       await userEvent.click(screen.getAllByRole('button', { name: 'Choose address' })[0]);
 
-      await userEvent.click(
-        screen.getByLabelText('My shipping address is the same as my billing address'),
-      );
+      expect(sameAddressCheckbox()).toBeChecked();
       await userEvent.click(screen.getByRole('button', { name: 'Save info' }));
       await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
@@ -4761,6 +4766,7 @@ describe('when the user is a B2B customer', () => {
       renderWithProviders(<QuoteDraft setOpenPage={vi.fn()} />, getPreloadedState());
 
       await userEvent.click(screen.getByRole('button', { name: 'Edit info' }));
+      await userEvent.click(sameAddressCheckbox());
 
       const billingFields = screen.getByRole('group', { name: 'Billing' });
       await userEvent.click(within(billingFields).getByText('Choose from saved'));
@@ -4792,6 +4798,7 @@ describe('when the user is a B2B customer', () => {
       renderWithProviders(<QuoteDraft setOpenPage={vi.fn()} />, getPreloadedState());
 
       await userEvent.click(screen.getByRole('button', { name: 'Edit info' }));
+      await userEvent.click(sameAddressCheckbox());
 
       const billingFields = screen.getByRole('group', { name: 'Billing' });
       await userEvent.click(within(billingFields).getByText('Choose from saved'));
@@ -4910,6 +4917,7 @@ describe('when the user is a B2B customer', () => {
       renderWithProviders(<QuoteDraft setOpenPage={vi.fn()} />, getPreloadedState());
 
       await userEvent.click(screen.getByRole('button', { name: 'Edit info' }));
+      await userEvent.click(sameAddressCheckbox());
 
       const shippingFields = screen.getByRole('group', { name: 'Shipping' });
       await userEvent.click(within(shippingFields).getByText('Choose from saved'));

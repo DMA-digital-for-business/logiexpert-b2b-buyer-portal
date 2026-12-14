@@ -3,23 +3,11 @@ import { buildGlobalStateWith, renderWithProviders, screen, waitFor } from 'test
 
 import { clearLocaleBundleCache } from './useLocaleBundle';
 
-const TEST_KEY = 'test.langprovider.service.override';
-const EN_DEFAULT = 'en-default-text';
+const TEST_KEY = 'orders.invoice.title';
 const SERVICE_VALUE = 'service-translated-text';
 
-// Ensure TEST_KEY exists in the en bundle so react-intl never fires
-// MISSING_TRANSLATION when a non-en locale is active. This mirrors production
-// where every message key is present in en.json.
-vi.mock('./locales', async (importOriginal) => {
-  const original = await importOriginal<typeof import('./locales')>();
-  return {
-    ...original,
-    it: { ...original.it, 'test.langprovider.service.override': 'it-default-text' },
-  };
-});
-
 function Msg() {
-  return <FormattedMessage id={TEST_KEY} defaultMessage={EN_DEFAULT} />;
+  return <FormattedMessage id={TEST_KEY} />;
 }
 
 const withServiceTranslations = {
@@ -47,6 +35,7 @@ describe('LangProvider — service translation inclusion by locale type', () => 
   it('includes service translations for the default locale', async () => {
     setHref('http://localhost/');
     renderWithProviders(<Msg />, {
+      useStoreLocale: true,
       preloadedState: {
         global: buildGlobalStateWith({
           featureFlags: { 'LOCAL-3191.B2B_multi_language': true },
@@ -62,6 +51,7 @@ describe('LangProvider — service translation inclusion by locale type', () => 
   it('excludes service translations for a non-default locale that has a static bundle (fr)', async () => {
     setHref('http://localhost/fr');
     renderWithProviders(<Msg />, {
+      useStoreLocale: true,
       preloadedState: {
         global: buildGlobalStateWith({
           featureFlags: { 'LOCAL-3191.B2B_multi_language': true },
@@ -74,12 +64,13 @@ describe('LangProvider — service translation inclusion by locale type', () => 
       },
     });
 
-    await waitFor(() => expect(screen.getByText(EN_DEFAULT)).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Facture')).toBeVisible());
   });
 
   it('excludes service translations for a regional variant whose base language has a static bundle (fr-CA)', async () => {
     setHref('http://localhost/fr-CA');
     renderWithProviders(<Msg />, {
+      useStoreLocale: true,
       preloadedState: {
         global: buildGlobalStateWith({
           featureFlags: { 'LOCAL-3191.B2B_multi_language': true },
@@ -92,12 +83,13 @@ describe('LangProvider — service translation inclusion by locale type', () => 
       },
     });
 
-    await waitFor(() => expect(screen.getByText(EN_DEFAULT)).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Facture')).toBeVisible());
   });
 
   it('excludes service translations when en is a non-default locale (fr-default store)', async () => {
     setHref('http://localhost/en');
     renderWithProviders(<Msg />, {
+      useStoreLocale: true,
       preloadedState: {
         global: buildGlobalStateWith({
           featureFlags: { 'LOCAL-3191.B2B_multi_language': true },
@@ -110,12 +102,13 @@ describe('LangProvider — service translation inclusion by locale type', () => 
       },
     });
 
-    await waitFor(() => expect(screen.getByText(EN_DEFAULT)).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Invoice')).toBeVisible());
   });
 
   it('includes service translations for a non-default locale without a static bundle (ro)', async () => {
     setHref('http://localhost/ro');
     renderWithProviders(<Msg />, {
+      useStoreLocale: true,
       preloadedState: {
         global: buildGlobalStateWith({
           featureFlags: { 'LOCAL-3191.B2B_multi_language': true },

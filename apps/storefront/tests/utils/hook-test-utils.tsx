@@ -1,11 +1,12 @@
 import { ComponentProps, PropsWithChildren, Suspense, useContext, useEffect } from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter, useLocation } from 'react-router';
 import { renderHook, RenderHookOptions } from '@testing-library/react';
 import { Mock } from 'vitest';
 
 import B3LayoutTip from '@/components/layout/B3LayoutTip';
 import { LangProvider } from '@/lib/lang';
+import en from '@/lib/lang/locales/en.json';
 import { DynamicallyVariableProvider } from '@/shared/dynamicallyVariable';
 import { GlobalContext, GlobalProvider } from '@/shared/global';
 import { GlobalState } from '@/shared/global/context/config';
@@ -17,6 +18,8 @@ interface ExtendedRenderHookOptions<Result> extends Omit<RenderHookOptions<Resul
   preloadedState?: Partial<RootState>;
   initialEntries?: ComponentProps<typeof MemoryRouter>['initialEntries'];
   store?: AppStore;
+  /** Use the portal's locale selection instead of the English test fixtures. */
+  useStoreLocale?: boolean;
 }
 
 function NavigationSpy({ children, spy }: PropsWithChildren<{ spy: Mock }>) {
@@ -43,6 +46,7 @@ export const renderHookWithProviders = <Result, Props>(
   options: Partial<ExtendedRenderHookOptions<Props>> = {},
 ) => {
   const {
+    useStoreLocale = false,
     preloadedState = {},
     initialGlobalContext = {},
     initialEntries,
@@ -59,7 +63,7 @@ export const renderHookWithProviders = <Result, Props>(
         <GlobalProvider>
           <MockGlobalProvider payload={initialGlobalContext} />
           <Provider store={store}>
-            <LangProvider>
+            <LangProvider customText={useStoreLocale ? undefined : en}>
               <DynamicallyVariableProvider>
                 <B3LayoutTip />
                 <MemoryRouter initialEntries={initialEntries}>

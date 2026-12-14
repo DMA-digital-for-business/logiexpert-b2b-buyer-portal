@@ -10,7 +10,7 @@ afterEach(() => {
 describe('useLocaleBundle — loader failure recovery', () => {
   it('sets ready=true and returns an empty bundle when the dynamic import rejects', async () => {
     vi.doMock('./locales', () => ({
-      en: { greeting: 'Hello' },
+      it: { greeting: 'Ciao' },
       localeLoaders: {
         fr: () => Promise.reject(new Error('network error')),
       },
@@ -20,7 +20,7 @@ describe('useLocaleBundle — loader failure recovery', () => {
     const { result } = renderHook(() => hook('fr'));
 
     await waitFor(() => expect(result.current.ready).toBe(true));
-    // Failed import → no fr bundle → pickLocaleBundle returns {} → falls back to en
+    // Failed import → no fr bundle → pickLocaleBundle returns {} → falls back to it
     expect(result.current.bundles.fr).toBeUndefined();
   });
 
@@ -29,7 +29,7 @@ describe('useLocaleBundle — loader failure recovery', () => {
       getFallbackLocale: () => 'es',
     }));
     vi.doMock('./locales', () => ({
-      en: { greeting: 'Hello' },
+      it: { greeting: 'Ciao' },
       localeLoaders: {
         es: () => Promise.reject(new Error('chunk load failure')),
       },

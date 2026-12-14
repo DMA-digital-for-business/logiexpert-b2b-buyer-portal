@@ -56,7 +56,9 @@ it('downloads the invoice from the order detail instead of showing the legacy in
     ),
   );
   const navigate = vi.spyOn(window.location, 'assign').mockImplementation(() => {});
-  const { user } = renderWithProviders(<OrderAction detailsData={order} isCurrentCompany />);
+  const { user } = renderWithProviders(<OrderAction detailsData={order} isCurrentCompany />, {
+    useStoreLocale: true,
+  });
   const button = await screen.findByRole('button', {
     name: `Scarica fattura per l’ordine ${order.orderId}`,
   });
