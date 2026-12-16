@@ -22,6 +22,9 @@ export default defineConfig(({ mode }): UserConfig & Pick<ViteUserConfig, 'test'
     experimental: {
       renderBuiltUrl(filename: string) {
         const isCustomBuyerPortal = env.VITE_ASSETS_ABSOLUTE_PATH !== undefined;
+        // Match native imports when the same storefront is served through the proxy.
+        if (isCustomBuyerPortal && filename.endsWith('.js')) return { relative: true };
+
         return isCustomBuyerPortal
           ? `${env.VITE_ASSETS_ABSOLUTE_PATH}${filename}`
           : {
