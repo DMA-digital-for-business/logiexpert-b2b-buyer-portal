@@ -33,6 +33,7 @@ const b3TriggerCartNumber = async () => {
     }
   } catch (err) {
     b2bLogger.error(err);
+    return;
   }
 
   store.dispatch(setCartNumber(number));

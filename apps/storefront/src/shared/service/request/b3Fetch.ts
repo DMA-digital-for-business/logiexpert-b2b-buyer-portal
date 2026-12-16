@@ -46,7 +46,14 @@ function request(path: string, config?: RequestInit, type?: RequestTypeKeys) {
   return b3Fetch(url, init);
 }
 
-function graphqlRequest<T, Y>(type: RequestTypeKeys, data: T, config?: Y) {
+// Cancel pending reads before navigation turns them into network failures.
+// A page kept in the back-forward cache can resume its requests.
+const pageReads = new AbortController();
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) pageReads.abort();
+});
+
+function graphqlRequest<Y>(type: RequestTypeKeys, data: GQLRequest, config?: Y) {
   const init = {
     method: 'POST',
     headers: {
@@ -54,6 +61,7 @@ function graphqlRequest<T, Y>(type: RequestTypeKeys, data: T, config?: Y) {
       ...config,
     },
     body: JSON.stringify(data),
+    signal: /^\s*query\b/.test(data.query) ? pageReads.signal : undefined,
   };
 
   const url = GraphqlEndpointsFn(type);
