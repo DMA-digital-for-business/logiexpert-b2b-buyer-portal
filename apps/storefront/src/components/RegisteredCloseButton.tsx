@@ -1,9 +1,10 @@
 import { useContext } from 'react';
-import { useNavigate } from "react-router";
+import { useNavigate } from 'react-router';
 import { Box } from '@mui/material';
 
 import { type SetOpenPage } from '@/pages/SetOpenPage';
 import { GlobalContext } from '@/shared/global';
+import { clearPortalRoute } from '@/utils/clearPortalRoute';
 
 import { CloseButton } from './styled';
 
@@ -31,7 +32,7 @@ export default function RegisteredCloseButton(props: CloseButtonProps) {
       });
     }
 
-    window.history.replaceState(null, '', window.location.pathname || '/');
+    clearPortalRoute();
   };
 
   return (

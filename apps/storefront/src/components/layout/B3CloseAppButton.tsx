@@ -1,9 +1,10 @@
 import { useContext } from 'react';
-import { useNavigate } from "react-router";
+import { useNavigate } from 'react-router';
 
 import { useMobile } from '@/hooks/useMobile';
 import { GlobalContext } from '@/shared/global';
 import { useAppSelector } from '@/store';
+import { clearPortalRoute } from '@/utils/clearPortalRoute';
 
 import { CloseBox, CloseBoxMobile, CloseButton } from '../styled';
 
@@ -27,7 +28,7 @@ export default function B3CloseAppButton() {
         openUrl: '',
       });
     }
-    window.history.replaceState(null, '', window.location.pathname || '/');
+    clearPortalRoute();
   };
 
   const Box = isMobile ? CloseBoxMobile : CloseBox;
