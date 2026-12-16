@@ -32,10 +32,9 @@ interface UseLocaleBundleResult {
 export function useLocaleBundle(code: string): UseLocaleBundleResult {
   const [tick, setTick] = useState(0);
 
-  useEffect(() => {
-    if (code === 'en') return undefined;
+  const toLoad = determineLocaleToLoad(code);
 
-    const toLoad = determineLocaleToLoad(code);
+  useEffect(() => {
     if (!toLoad || cache.has(toLoad) || failed.has(toLoad)) {
       return undefined;
     }
@@ -60,14 +59,9 @@ export function useLocaleBundle(code: string): UseLocaleBundleResult {
     return () => {
       cancelled = true;
     };
-  }, [code]);
+  }, [toLoad]);
 
-  const ready =
-    code === 'en' ||
-    (() => {
-      const toLoad = determineLocaleToLoad(code);
-      return !toLoad || cache.has(toLoad) || failed.has(toLoad);
-    })();
+  const ready = !toLoad || cache.has(toLoad) || failed.has(toLoad);
 
   const bundles = useMemo(() => {
     const result: Record<string, LocaleMessages | undefined> = { it };

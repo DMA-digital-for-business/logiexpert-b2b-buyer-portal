@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useParams } from 'react-router';
 import { set } from 'lodash-es';
 import {
   buildCompanyStateWith,
@@ -26,10 +26,7 @@ import { CompanyStatus, CustomerRole, ShoppingListStatus, UserTypes } from '@/ty
 
 import ShoppingListDetailsContent from '.';
 
-vitest.mock('react-router-dom', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('react-router-dom')>()),
-  useParams: vitest.fn(),
-}));
+vitest.mock('react-router');
 
 interface VariantInfo {
   isStock: '1' | '0';

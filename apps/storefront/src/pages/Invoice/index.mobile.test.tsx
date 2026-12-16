@@ -28,6 +28,7 @@ import Invoice from './index';
 vi.mock('./components/triggerPdfDownload');
 
 const { server } = startMockServer();
+const pdfContent = '%PDF-1.4 Mock PDF Content';
 
 const buildInvoicePaymentNodeWith = builder(() => ({
   node: {
@@ -443,7 +444,7 @@ it('shows the current open/overdue values at the header', async () => {
 });
 
 it('opens the invoice in a new window when clicking on the invoice number', async () => {
-  const pdfFile = new Blob(['%PDF-1.4 Mock PDF Content'], { type: 'application/pdf' });
+  const pdfFile = new Blob([pdfContent], { type: 'application/pdf' });
 
   const getInvoicePDFUrlResponse = vi.fn();
 
@@ -465,8 +466,8 @@ it('opens the invoice in a new window when clicking on the invoice number', asyn
     graphql.mutation('GetInvoicePDFUrl', ({ query }) =>
       HttpResponse.json(getInvoicePDFUrlResponse(query)),
     ),
-    http.get('https://example.com/invoice.pdf', async () =>
-      HttpResponse.arrayBuffer(await pdfFile.arrayBuffer(), {
+    http.get('https://example.com/invoice.pdf', () =>
+      HttpResponse.text(pdfContent, {
         headers: { 'Content-Type': 'application/pdf' },
       }),
     ),
@@ -501,7 +502,7 @@ it('opens the invoice in a new window when clicking on the invoice number', asyn
 
 describe('when using the action menu', () => {
   it('opens the invoice in a new window', async () => {
-    const pdfFile = new Blob(['%PDF-1.4 Mock PDF Content'], { type: 'application/pdf' });
+    const pdfFile = new Blob([pdfContent], { type: 'application/pdf' });
 
     const getInvoicePDFUrlResponse = vi.fn();
 
@@ -523,8 +524,8 @@ describe('when using the action menu', () => {
       graphql.mutation('GetInvoicePDFUrl', ({ query }) =>
         HttpResponse.json(getInvoicePDFUrlResponse(query)),
       ),
-      http.get('https://example.com/invoice.pdf', async () =>
-        HttpResponse.arrayBuffer(await pdfFile.arrayBuffer(), {
+      http.get('https://example.com/invoice.pdf', () =>
+        HttpResponse.text(pdfContent, {
           headers: { 'Content-Type': 'application/pdf' },
         }),
       ),
@@ -645,7 +646,7 @@ describe('when using the action menu', () => {
   });
 
   it('prints an invoice', async () => {
-    const pdfFile = new Blob(['%PDF-1.4 Mock PDF Content'], { type: 'application/pdf' });
+    const pdfFile = new Blob([pdfContent], { type: 'application/pdf' });
     const getInvoicePDFUrlResponse = vi.fn();
 
     server.use(
@@ -666,8 +667,8 @@ describe('when using the action menu', () => {
       graphql.mutation('GetInvoicePDFUrl', ({ query }) =>
         HttpResponse.json(getInvoicePDFUrlResponse(query)),
       ),
-      http.get('https://example.com/invoice.pdf', async () =>
-        HttpResponse.arrayBuffer(await pdfFile.arrayBuffer(), {
+      http.get('https://example.com/invoice.pdf', () =>
+        HttpResponse.text(pdfContent, {
           headers: { 'Content-Type': 'application/pdf' },
         }),
       ),

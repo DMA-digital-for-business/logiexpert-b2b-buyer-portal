@@ -80,7 +80,9 @@ it.each(['plain', 'encoded', 'missing', 'octet-stream'])(
       downloadedUrl = this.href;
       downloadedFilename = this.download;
     });
-    const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+    const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+      useStoreLocale: true,
+    });
     await user.click(
       await screen.findByRole('button', { name: `Scarica fattura per l’ordine ${data.orderId}` }),
     );
@@ -118,7 +120,9 @@ it.each(['empty', 'invalid'])(
       ),
     );
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+    const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+      useStoreLocale: true,
+    });
     await user.click(
       await screen.findByRole('button', { name: `Scarica fattura per l’ordine ${data.orderId}` }),
     );
@@ -162,6 +166,7 @@ it('passes a fresh customer JWT and navigates to the Odoo download in the curren
         </tr>
       </tbody>
     </table>,
+    { useStoreLocale: true },
   );
   await user.click(
     await screen.findByRole('button', { name: `Scarica fattura per l’ordine ${data.orderId}` }),
@@ -183,7 +188,9 @@ it('does not call the backend when the customer is not signed in', async () => {
       return HttpResponse.json({ downloadUrl: data.downloadUrl });
     }),
   );
-  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+    useStoreLocale: true,
+  });
   await user.click(
     await screen.findByRole('button', { name: `Scarica fattura per l’ordine ${data.orderId}` }),
   );
@@ -207,7 +214,9 @@ it.each([
       () => new HttpResponse(null, { status }),
     ),
   );
-  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+    useStoreLocale: true,
+  });
   const button = await screen.findByRole('button', {
     name: `Scarica fattura per l’ordine ${data.orderId}`,
   });
@@ -226,7 +235,9 @@ it('rejects a download link without HTTPS', async () => {
       HttpResponse.json({ downloadUrl: data.downloadUrl.replace('https:', 'http:') }),
     ),
   );
-  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+    useStoreLocale: true,
+  });
   await user.click(
     await screen.findByRole('button', { name: `Scarica fattura per l’ordine ${data.orderId}` }),
   );
@@ -244,7 +255,9 @@ it('fetches a new token when retrying after a network failure', async () => {
     ),
   );
   const navigate = vi.spyOn(window.location, 'assign').mockImplementation(() => {});
-  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />);
+  const { user } = renderWithProviders(<InvoiceDownloadButton orderId={data.orderId} />, {
+    useStoreLocale: true,
+  });
   const button = await screen.findByRole('button', {
     name: `Scarica fattura per l’ordine ${data.orderId}`,
   });

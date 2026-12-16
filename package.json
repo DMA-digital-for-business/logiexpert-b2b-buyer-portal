@@ -23,9 +23,9 @@
     "clean:node-modules": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
   },
   "devDependencies": {
-    "eslint": "^10.13.0",
-    "prettier": "^3.6.2",
-    "turbo": "^2.9.14"
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14"
   },
   "engines": {
     "node": ">=22.16.0"

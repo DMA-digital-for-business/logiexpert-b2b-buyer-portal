@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useParams } from 'react-router';
 import {
   buildCompanyStateWith,
   buildGlobalStateWith,
@@ -16,10 +16,7 @@ import { when } from 'vitest-when';
 
 import Payment from '.';
 
-vitest.mock('react-router-dom', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('react-router-dom')>()),
-  useParams: vitest.fn(),
-}));
+vitest.mock('react-router');
 
 const { server } = startMockServer();
 
