@@ -1,26 +1,18 @@
 import { ReactNode, useContext } from 'react';
-import * as materialMultiLanguages from '@mui/material/locale';
+import { deDE, enUS, esES, frFR, itIT, type Localization, nlNL, zhCN } from '@mui/material/locale';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import { CustomStyleContext } from './shared/customStyleButton';
 import { BROWSER_LANG } from './constants';
 
-type LangMapType = {
-  [index: string]: string;
-};
-
-const MUI_LANG_MAP: LangMapType = {
-  en: 'enUS',
-  zh: 'zhCN',
-  fr: 'frFR',
-  nl: 'nlNL',
-  de: 'deDE',
-  it: 'itIT',
-  es: 'esES',
-};
-
-type MaterialMultiLanguagesType = {
-  [K: string]: materialMultiLanguages.Localization;
+const MUI_LANG_MAP: Record<string, Localization> = {
+  en: enUS,
+  zh: zhCN,
+  fr: frFR,
+  nl: nlNL,
+  de: deDE,
+  it: itIT,
+  es: esES,
 };
 
 type Props = {
@@ -46,7 +38,7 @@ function B3ThemeProvider({ children }: Props) {
           },
         },
       },
-      (materialMultiLanguages as MaterialMultiLanguagesType)[MUI_LANG_MAP[lang] || 'enUS'],
+      MUI_LANG_MAP[lang] || enUS,
     );
 
   return <ThemeProvider theme={theme(BROWSER_LANG)}>{children}</ThemeProvider>;

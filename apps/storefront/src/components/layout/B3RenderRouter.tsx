@@ -1,5 +1,6 @@
 import { Suspense, useContext, useEffect } from 'react';
-import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import B3Layout from '@/components/layout/B3Layout';
 import B3LayoutTip from '@/components/layout/B3LayoutTip';
@@ -13,6 +14,18 @@ import { channelId } from '@/utils/basicConfig';
 import Loading from '../loading/Loading';
 
 import { RedirectFallback } from './B3FallbackRoute';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      retry: false,
+      staleTime: 0,
+      refetchInterval: false,
+    },
+  },
+});
 
 interface B3RenderRouterProps {
   setOpenPage: SetOpenPage;
@@ -57,32 +70,34 @@ export default function B3RenderRouter(props: B3RenderRouterProps) {
   );
 
   return (
-    <Suspense fallback={<Loading />}>
-      <B3LayoutTip />
-      <Routes>
-        <Route
-          // path="/"
-          element={
-            <B3Layout>
-              <Outlet />
-            </B3Layout>
-          }
-        >
-          {routes.map((route: RouteItem) => {
-            const { path, component: Component } = route;
-            return (
-              <Route key={path} path={path} element={<Component setOpenPage={setOpenPage} />} />
-            );
-          })}
+    <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<Loading />}>
+        <B3LayoutTip />
+        <Routes>
           <Route
-            path="*"
-            element={<RedirectFallback path={routes[0]?.path} setOpenPage={setOpenPage} />}
-          />
-        </Route>
-        {firstLevelRouting.map(({ path, component: Component }) => (
-          <Route key={path} path={path} element={<Component setOpenPage={setOpenPage} />} />
-        ))}
-      </Routes>
-    </Suspense>
+            // path="/"
+            element={
+              <B3Layout>
+                <Outlet />
+              </B3Layout>
+            }
+          >
+            {routes.map((route: RouteItem) => {
+              const { path, component: Component } = route;
+              return (
+                <Route key={path} path={path} element={<Component setOpenPage={setOpenPage} />} />
+              );
+            })}
+            <Route
+              path="*"
+              element={<RedirectFallback path={routes[0]?.path} setOpenPage={setOpenPage} />}
+            />
+          </Route>
+          {firstLevelRouting.map(({ path, component: Component }) => (
+            <Route key={path} path={path} element={<Component setOpenPage={setOpenPage} />} />
+          ))}
+        </Routes>
+      </Suspense>
+    </QueryClientProvider>
   );
 }

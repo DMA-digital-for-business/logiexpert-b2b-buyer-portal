@@ -1,10 +1,9 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { HashRouter } from 'react-router';
 
 import B3GlobalTip from '@/components/B3GlobalTip';
 import GlobalDialog from '@/components/extraTip/GlobalDialog';
-import B3RenderRouter from '@/components/layout/B3RenderRouter';
-import { usePageMask } from '@/components/loading';
+import { Loading, usePageMask } from '@/components/loading';
 import B3CompanyHierarchyExternalButton from '@/components/outSideComponents/B3CompanyHierarchyExternalButton';
 import B3HoverButton from '@/components/outSideComponents/B3HoverButton';
 import B3MasqueradeGlobalTip from '@/components/outSideComponents/B3MasqueradeGlobalTip';
@@ -43,6 +42,8 @@ import {
   useAppDispatch,
   useAppSelector,
 } from './store';
+
+const B3RenderRouter = lazy(() => import('@/components/layout/B3RenderRouter'));
 
 const FONT_URL = 'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap';
 
@@ -402,15 +403,13 @@ export default function App() {
     <>
       <HashRouter>
         <div className="bundle-app">
-          <ThemeFrame
-            className={isOpen ? 'active-frame' : undefined}
-            fontUrl={FONT_URL}
-            customStyles={customStyles}
-          >
-            {isOpen ? (
-              <B3RenderRouter isOpen={isOpen} openUrl={openUrl} setOpenPage={setOpenPage} />
-            ) : null}
-          </ThemeFrame>
+          {isOpen && (
+            <ThemeFrame className="active-frame" fontUrl={FONT_URL} customStyles={customStyles}>
+              <Suspense fallback={<Loading />}>
+                <B3RenderRouter isOpen={isOpen} openUrl={openUrl} setOpenPage={setOpenPage} />
+              </Suspense>
+            </ThemeFrame>
+          )}
         </div>
       </HashRouter>
       <B3MasqueradeGlobalTip setOpenPage={setOpenPage} isOpen={isOpen} />

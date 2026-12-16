@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 import B3Request from '@/shared/service/request/b3Fetch';
 import { LineItem } from '@/utils/b3Product/b3Product';

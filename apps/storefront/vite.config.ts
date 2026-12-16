@@ -102,11 +102,10 @@ export default defineConfig(({ mode }): UserConfig & Pick<ViteUserConfig, 'test'
             return '[name].[hash].js';
           },
           experimentalMinChunkSize: 10_000,
+          // Let Rollup split MUI by usage so portal-only controls load with their routes.
           manualChunks: {
             reactVendor: ['react', 'react-dom'],
             intl: ['react-intl'],
-            mui: ['@emotion/react', '@emotion/styled', '@mui/material'],
-            muiIcon: ['@mui/icons-material'],
             redux: ['react-redux'],
             dateFns: ['date-fns'],
             pdfobject: ['pdfobject'],
