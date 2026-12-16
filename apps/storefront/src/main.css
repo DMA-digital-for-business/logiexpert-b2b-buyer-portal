@@ -119,8 +119,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .b2b-add-to-list,
-.b2b-add-to-quote,
-.b2b-cart-to-quote {
+.b2b-add-to-quote {
   padding: 0.85714rem 15px;
   position: relative;
   display: inline-block;
@@ -136,8 +135,7 @@ input[type='number']::-webkit-outer-spin-button {
   margin-right: 11px;
 }
 
-.b2b-add-to-quote,
-.b2b-cart-to-quote {
+.b2b-add-to-quote {
   margin-bottom: 14px;
   padding: 0.85714rem 2.28571rem;
   order: 1;
@@ -146,10 +144,42 @@ input[type='number']::-webkit-outer-spin-button {
   color: #fff;
 }
 
-.b2b-cart-to-quote {
-  float: right;
+/* Match the checkout action even when B2B injects inline button styles. */
+.cart-actions .b2b-cart-to-quote,
+button.b2b-finish-quote {
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
-  flex-direction: column;
+  justify-content: center;
+  min-height: 50px;
+  height: auto;
+  padding: 10px 16px;
+  border: 1px solid #101010;
+  border-radius: 6px;
+  background-color: #101010 !important;
+  box-shadow: 0 1px 2px rgba(16, 16, 16, 0.5);
+  font: 500 18px/1.555 'Outfit', Arial, sans-serif;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.cart-actions .b2b-cart-to-quote:not(.is-purchase-loading),
+button.b2b-finish-quote {
+  color: #fff !important;
+}
+
+.cart-actions .b2b-cart-to-quote:hover,
+button.b2b-finish-quote:hover {
+  background-color: #333 !important;
+}
+
+.cart-actions .b2b-cart-to-quote {
+  position: relative;
+  float: none;
+  width: 100%;
+  margin: 8px 0 0;
 }
 
 .b2b-add-to-list {

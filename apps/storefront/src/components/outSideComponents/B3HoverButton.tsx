@@ -115,8 +115,8 @@ export default function B3HoverButton(props: B3HoverButtonProps) {
           productQuoteEnabled &&
           !href.includes('/cart') && (
             <Button
+              className="b2b-finish-quote"
               sx={{
-                height: '42px',
                 ':hover': {
                   backgroundColor: getHoverColor(color, 0.2),
                 },
