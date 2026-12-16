@@ -172,17 +172,6 @@ button.b2b-finish-quote {
   text-transform: none;
 }
 
-.cart-actions button.b2b-finish-quote,
-.cart-mobile-actions__buttons button.b2b-finish-quote {
-  position: static;
-  width: 100%;
-  grid-column: 1 / -1;
-}
-
-.cart-actions button.b2b-finish-quote {
-  margin-top: 8px;
-}
-
 button.b2b-finish-quote:hover {
   background-color: #333 !important;
 }

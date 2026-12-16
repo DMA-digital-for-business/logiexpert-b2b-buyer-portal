@@ -205,15 +205,26 @@ const addProductsFromCartToQuote = (b3Lang: LangFormatFunction) => {
         return;
       }
 
-      const action = {
-        label: b3Lang('global.customStyles.floatingAction'),
-        onClick: () => window.b2b.utils.openPage('DRAFT_QUOTE'),
-      };
-      if (noSkuProducts.length || result === 'partial') {
-        globalSnackbar.warning(b3Lang('pdp.cartToQuote.partial'), { action });
-      } else {
-        globalSnackbar.success(b3Lang('pdp.cartToQuote.success'), { action });
-      }
+      const partial = noSkuProducts.length > 0 || result === 'partial';
+      const message = partial
+        ? b3Lang('pdp.cartToQuote.partial')
+        : b3Lang('pdp.cartToQuote.success');
+      const finishLabel = b3Lang('global.customStyles.floatingAction');
+      const confirmation = new CustomEvent('b2b:cart-quote-added', {
+        cancelable: true,
+        detail: { message, finishLabel },
+      });
+      // Stencil cancels the fallback when it opens its own confirmation dialog.
+      const cart = document.querySelector('[data-cart]');
+      if (cart && !cart.dispatchEvent(confirmation)) return;
+
+      const notify = partial ? globalSnackbar.warning : globalSnackbar.success;
+      notify(message, {
+        action: {
+          label: finishLabel,
+          onClick: () => window.b2b.utils.openPage('DRAFT_QUOTE'),
+        },
+      });
     } catch (e) {
       b2bLogger.error(e);
       globalSnackbar.error(b3Lang('pdp.cartToQuote.error.failed'));

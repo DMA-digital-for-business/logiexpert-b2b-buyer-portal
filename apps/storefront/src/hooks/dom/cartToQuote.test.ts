@@ -38,6 +38,7 @@ const mockCart = (...skus: string[]) => {
 };
 
 beforeEach(() => {
+  document.body.innerHTML = '';
   vi.clearAllMocks();
   valid.mockReturnValue(true);
 });
@@ -74,5 +75,21 @@ it('removes the loader and reports a failed cart fetch', async () => {
   await addToQuoteFromCookie();
   expect(document.querySelector('#b2b-div-loading')).toBeNull();
   expect(globalSnackbar.error).toHaveBeenCalledWith('pdp.cartToQuote.error.failed');
+  expect(globalSnackbar.success).not.toHaveBeenCalled();
+});
+
+it('lets the Stencil modal replace the notification on the cart page', async () => {
+  document.body.innerHTML = '<main data-cart></main>';
+  const show = vi.fn((event: Event) => event.preventDefault());
+  document.querySelector('[data-cart]')?.addEventListener('b2b:cart-quote-added', show);
+  mockCart('A');
+  await addToQuoteFromCookie();
+  expect(show).toHaveBeenCalledOnce();
+  expect(show.mock.calls[0][0]).toMatchObject({
+    detail: {
+      message: 'pdp.cartToQuote.success',
+      finishLabel: 'global.customStyles.floatingAction',
+    },
+  });
   expect(globalSnackbar.success).not.toHaveBeenCalled();
 });

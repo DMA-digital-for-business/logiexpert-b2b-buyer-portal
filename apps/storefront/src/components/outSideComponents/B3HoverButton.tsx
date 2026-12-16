@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useContext } from 'react';
 import { Box, Button, SxProps } from '@mui/material';
 
 import {
@@ -26,32 +25,14 @@ import {
 interface B3HoverButtonProps {
   isOpen: boolean;
   productQuoteEnabled: boolean;
-  cartQuoteEnabled: boolean;
   setOpenPage: SetOpenPage;
 }
 
 export default function B3HoverButton(props: B3HoverButtonProps) {
-  const { isOpen, setOpenPage, productQuoteEnabled, cartQuoteEnabled } = props;
+  const { isOpen, setOpenPage, productQuoteEnabled } = props;
   const hasDraft = useAppSelector(({ quoteInfo }) => quoteInfo.draftQuoteList.length > 0);
   const { pathname } = window.location;
   const onCart = pathname === CART_URL || /\/cart(?:\.php)?\/?$/.test(pathname);
-  const [cartActions, setCartActions] = useState<Element | null>(() =>
-    onCart ? document.querySelector('[data-cart-totals] .cart-actions') : null,
-  );
-
-  useEffect(() => {
-    if (!onCart || !hasDraft) return undefined;
-    const totals = document.querySelector('[data-cart-totals]');
-    if (!totals) return undefined;
-
-    // Stencil replaces the summary on every quantity change.
-    const sync = () => setCartActions(totals.querySelector('.cart-actions'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(totals, { childList: true });
-    return () => observer.disconnect();
-  }, [onCart, hasDraft]);
-
   const {
     state: { floatingAction },
   } = useContext(CustomStyleContext);
@@ -102,7 +83,7 @@ export default function B3HoverButton(props: B3HoverButtonProps) {
     : getPosition(horizontalPadding, verticalPadding, location);
 
   if (pathname.includes(CHECKOUT_URL) || !hasDraft || isOpen || !enabled) return null;
-  if (onCart ? !cartQuoteEnabled : !productQuoteEnabled) return null;
+  if (onCart || !productQuoteEnabled) return null;
 
   const finishButton = (
     <Button
@@ -128,16 +109,6 @@ export default function B3HoverButton(props: B3HoverButtonProps) {
       {buttonText}
     </Button>
   );
-
-  if (onCart && cartActions) {
-    const mobileActions = document.querySelector('.cart-mobile-actions__buttons');
-    return (
-      <>
-        {createPortal(finishButton, cartActions)}
-        {mobileActions && createPortal(finishButton, mobileActions)}
-      </>
-    );
-  }
 
   return (
     <Box
