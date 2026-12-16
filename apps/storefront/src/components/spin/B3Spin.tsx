@@ -57,7 +57,12 @@ export default function B3Spin(props: B3SpinProps) {
           {button ? (
             <CircularProgress aria-hidden="true" size={size || 16} />
           ) : (
-            <Skeleton variant="rounded" width="60%" height={size || 12} sx={{ maxWidth: 140 }} />
+            <Skeleton
+              variant="rounded"
+              width="60%"
+              height={size || 12}
+              sx={{ maxWidth: 140, borderRadius: '999px' }}
+            />
           )}
         </SpinCenter>
       )}
