@@ -13,7 +13,7 @@ const localeLoaders: Record<string, () => Promise<LocaleMessages>> = {
 
 // Returns true when a static bundle covers the given code — either an exact
 // match or via the base-language fallback (mirrors pickLocaleBundle's logic).
-// en is always covered by the statically imported bundle even though it has no localeLoader entry.
+// it is always covered by the statically imported bundle even though it has no localeLoader entry.
 function isSupportedLocale(code: string): boolean {
   if (code === 'it' || code in localeLoaders) {
     return true;
