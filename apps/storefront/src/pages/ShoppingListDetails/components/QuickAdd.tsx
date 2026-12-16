@@ -19,7 +19,6 @@ interface AddToListContentProps {
   updateList: () => void;
   quickAddToList: (products: CustomFieldItems[]) => Promise<void>;
   buttonText?: string;
-  buttonLoading?: boolean;
   type: 'shoppingList' | 'quoteDraft';
 }
 
@@ -31,7 +30,6 @@ export default function QuickAdd(props: AddToListContentProps) {
     updateList,
     quickAddToList,
     buttonText = b3Lang('shoppingList.quickAdd.addToShoppingList'),
-    buttonLoading = false,
     type,
   } = props;
 
@@ -376,7 +374,11 @@ export default function QuickAdd(props: AddToListContentProps) {
   };
 
   return (
-    <B3Spin isSpinning={isLoading} spinningHeight="auto">
+    <Box
+      component="fieldset"
+      disabled={isLoading}
+      sx={{ border: 0, m: 0, p: 0, minWidth: 0, width: '100%' }}
+    >
       <Box sx={{ width: '100%' }}>
         <Grid
           container
@@ -442,7 +444,7 @@ export default function QuickAdd(props: AddToListContentProps) {
             margin: '20px 0',
           }}
         >
-          <B3Spin isSpinning={buttonLoading ? isLoading : false} tip="" size={16}>
+          <B3Spin isSpinning={isLoading} button size={16}>
             <Box
               sx={{
                 flex: 1,
@@ -454,6 +456,6 @@ export default function QuickAdd(props: AddToListContentProps) {
           </B3Spin>
         </CustomButton>
       </Box>
-    </B3Spin>
+    </Box>
   );
 }

@@ -9,7 +9,9 @@ const SpinCenter = styled('div')<SpinCenterProps>(({ background, transparency })
   position: 'absolute',
   overflow: 'hidden',
   '@media (prefers-reduced-motion: reduce)': {
-    '& .MuiSkeleton-root': { animation: 'none' },
+    '& .MuiSkeleton-root, & .MuiCircularProgress-root, & .MuiCircularProgress-circle': {
+      animation: 'none',
+    },
   },
   zIndex: 100,
   left: 0,

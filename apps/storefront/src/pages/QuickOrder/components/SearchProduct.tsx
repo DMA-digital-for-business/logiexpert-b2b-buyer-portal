@@ -181,7 +181,7 @@ export default function SearchProduct({ addToList }: SearchProductProps) {
         disabled={isLoading}
         onClick={handleSearchButtonClicked}
       >
-        <B3Spin isSpinning={isLoading} tip="" size={16}>
+        <B3Spin isSpinning={isLoading} button size={16}>
           <Box
             sx={{
               flex: 1,

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from "react-router";
+import { useNavigate } from 'react-router';
 import { Box, Typography } from '@mui/material';
 
 import { B3Card } from '@/components/B3Card';
@@ -176,7 +176,7 @@ export function ForgotPassword({
           ) : (
             ''
           )}
-          <B3Spin isSpinning={isLoading} size={20} isFlex={false}>
+          <B3Spin isSpinning={isLoading} button size={20} isFlex={false}>
             <B3ResetPassWordButton>
               <CustomButton
                 type="submit"

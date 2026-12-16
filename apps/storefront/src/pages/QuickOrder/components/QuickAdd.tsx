@@ -498,7 +498,11 @@ export default function QuickAdd() {
   };
 
   return (
-    <B3Spin isSpinning={isLoading} spinningHeight="auto">
+    <Box
+      component="fieldset"
+      disabled={isLoading}
+      sx={{ border: 0, m: 0, p: 0, minWidth: 0, width: '100%' }}
+    >
       <Box sx={{ width: '100%' }} data-testid="quick-add">
         <Grid
           container
@@ -595,7 +599,7 @@ export default function QuickAdd() {
             margin: '20px 0',
           }}
         >
-          <B3Spin isSpinning={isLoading} tip="" size={16}>
+          <B3Spin isSpinning={isLoading} button size={16}>
             <Box
               sx={{
                 flex: 1,
@@ -607,6 +611,6 @@ export default function QuickAdd() {
           </B3Spin>
         </CustomButton>
       </Box>
-    </B3Spin>
+    </Box>
   );
 }

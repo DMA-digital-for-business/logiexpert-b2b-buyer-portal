@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Skeleton } from '@mui/material';
+import { CircularProgress, Skeleton } from '@mui/material';
 
 import Loading from '@/components/loading/Loading';
 import { useB3Lang } from '@/lib/lang';
@@ -10,6 +10,7 @@ interface B3SpinProps {
   isSpinning: boolean | undefined;
   children: ReactNode;
   pageSkeleton?: boolean;
+  button?: boolean;
   tip?: string;
   size?: number;
   isCloseLoading?: boolean;
@@ -24,6 +25,7 @@ export default function B3Spin(props: B3SpinProps) {
     isSpinning,
     children,
     pageSkeleton,
+    button,
     tip = 'loading',
     size,
     isCloseLoading,
@@ -33,7 +35,7 @@ export default function B3Spin(props: B3SpinProps) {
     transparency = '1',
   } = props;
 
-  const compact = Boolean(size || isCloseLoading || tip === '');
+  const compact = Boolean(button || size || isCloseLoading || tip === '');
   const b3Lang = useB3Lang();
 
   return (
@@ -52,7 +54,11 @@ export default function B3Spin(props: B3SpinProps) {
           background={background}
           transparency={transparency}
         >
-          <Skeleton variant="rounded" width="60%" height={size || 12} sx={{ maxWidth: 140 }} />
+          {button ? (
+            <CircularProgress aria-hidden="true" size={size || 16} />
+          ) : (
+            <Skeleton variant="rounded" width="60%" height={size || 12} sx={{ maxWidth: 140 }} />
+          )}
         </SpinCenter>
       )}
       {children}

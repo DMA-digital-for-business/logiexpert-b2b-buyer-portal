@@ -176,7 +176,7 @@ export default function B3Dialog<T>({
                   autoFocus
                   disabled={disabledSaveBtn || loading}
                 >
-                  <B3Spin isSpinning={loading} tip="" size={16}>
+                  <B3Spin isSpinning={loading} button size={16}>
                     {rightSizeBtn || b3Lang('global.dialog.save')}
                   </B3Spin>
                 </CustomButton>
