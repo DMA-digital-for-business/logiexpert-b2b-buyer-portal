@@ -1,4 +1,5 @@
 import config from '@/lib/config';
+import { loadPortal, reportFailure } from '@/utils/monitoring';
 
 export const requestIdleCallbackFunction: typeof window.requestIdleCallback =
   window.requestIdleCallback
@@ -40,7 +41,12 @@ window.b2b = {
 export const initApp = async () => {
   if (window.b2b.initializationEnvironment.isInit) return;
 
-  await import('./react-setup');
+  try {
+    await loadPortal(() => import('./react-setup'));
+  } catch (error) {
+    reportFailure(error, 'bootstrap');
+    throw error;
+  }
 };
 
 const clickLink = async (e: MouseEvent) => {
