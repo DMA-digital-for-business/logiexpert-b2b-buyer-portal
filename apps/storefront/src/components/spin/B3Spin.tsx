@@ -1,11 +1,10 @@
 import { ReactNode } from 'react';
-import { CircularProgress, useTheme } from '@mui/material';
+import { Skeleton } from '@mui/material';
 
 import Loading from '@/components/loading/Loading';
-import { useMobile } from '@/hooks/useMobile';
 import { useB3Lang } from '@/lib/lang';
 
-import { SpinCenter, SpinContext, SpinTip } from './styled';
+import { SpinCenter, SpinContext } from './styled';
 
 interface B3SpinProps {
   isSpinning: boolean | undefined;
@@ -13,7 +12,6 @@ interface B3SpinProps {
   pageSkeleton?: boolean;
   tip?: string;
   size?: number;
-  thickness?: number & undefined;
   isCloseLoading?: boolean;
   background?: string;
   spinningHeight?: number | string;
@@ -28,7 +26,6 @@ export default function B3Spin(props: B3SpinProps) {
     pageSkeleton,
     tip = 'loading',
     size,
-    thickness,
     isCloseLoading,
     background,
     spinningHeight,
@@ -36,11 +33,7 @@ export default function B3Spin(props: B3SpinProps) {
     transparency = '1',
   } = props;
 
-  const theme = useTheme();
-
-  const primaryColor = theme.palette.primary.main;
-
-  const [isMobile] = useMobile();
+  const compact = Boolean(size || isCloseLoading || tip === '');
   const b3Lang = useB3Lang();
 
   return (
@@ -49,22 +42,17 @@ export default function B3Spin(props: B3SpinProps) {
       height={spinningHeight}
       style={isSpinning && pageSkeleton ? { minHeight: 'min(480px, 60vh)' } : undefined}
     >
-      {isSpinning && pageSkeleton && <Loading embedded backColor={background} />}
-      {isSpinning && !pageSkeleton && (
-        <SpinCenter background={background} isMobile={isMobile} transparency={transparency}>
-          {!isCloseLoading && (
-            <CircularProgress role="progressbar" size={size || 40} thickness={thickness || 2} />
-          )}
-          {tip && (
-            <SpinTip
-              role="progressbar"
-              style={{
-                color: primaryColor,
-              }}
-            >
-              {b3Lang('global.tips.loading')}
-            </SpinTip>
-          )}
+      {isSpinning && (pageSkeleton || !compact) && (
+        <Loading embedded backColor={background === 'transparent' ? undefined : background} />
+      )}
+      {isSpinning && !pageSkeleton && compact && (
+        <SpinCenter
+          role="progressbar"
+          aria-label={b3Lang('global.tips.loading')}
+          background={background}
+          transparency={transparency}
+        >
+          <Skeleton variant="rounded" width="60%" height={size || 12} sx={{ maxWidth: 140 }} />
         </SpinCenter>
       )}
       {children}

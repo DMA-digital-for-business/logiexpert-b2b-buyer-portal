@@ -211,32 +211,29 @@ button.b2b-finish-quote:hover {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 20px;
-  height: 20px;
-  margin-top: -10px;
-  margin-left: -10px;
-  border: 1px solid #000;
-  border-top-color: transparent;
-  border-radius: 100%;
-  animation: circle infinite 0.75s linear;
+  width: 52%;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.4;
 }
 
 #b2b-div-loading {
   position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  width: 100%;
-  background-color: rgb(165, 158, 158, 0.2);
+  inset: 0;
+  background-color: inherit;
+  border-radius: inherit;
 }
 
-@keyframes circle {
-  0% {
-    transform: rotate(0);
+@media (prefers-reduced-motion: no-preference) {
+  .b2b-btn-loading {
+    animation: quote-loading-pulse 900ms ease-in-out infinite alternate;
   }
-  100% {
-    transform: rotate(360deg);
-  }
+}
+
+@keyframes quote-loading-pulse {
+  to { opacity: 0.7; }
 }
 
 #add-to-cart-wrapper .form-action {

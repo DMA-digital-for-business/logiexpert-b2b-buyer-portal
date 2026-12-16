@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Download } from '@mui/icons-material';
-import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { Alert, Box, Button, Skeleton } from '@mui/material';
 
 import { useB3Lang } from '@/lib/lang';
 
@@ -61,7 +61,13 @@ export function InvoiceDownloadButton({ orderId, variant = 'text' }: InvoiceDown
         variant={variant}
         disabled={isDownloading}
         aria-label={b3Lang('orders.invoice.downloadForOrder', { orderId })}
-        startIcon={isDownloading ? <CircularProgress size={16} /> : <Download />}
+        startIcon={
+          isDownloading ? (
+            <Skeleton variant="rounded" width={16} height={16} animation={false} />
+          ) : (
+            <Download />
+          )
+        }
         onClick={download}
       >
         {b3Lang(isDownloading ? 'orders.invoice.downloading' : 'orders.invoice.download')}

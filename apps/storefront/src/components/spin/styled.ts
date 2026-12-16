@@ -2,12 +2,15 @@ import styled from '@emotion/styled';
 
 interface SpinCenterProps {
   background?: string;
-  isMobile?: boolean;
   transparency?: string;
 }
 
-const SpinCenter = styled('div')<SpinCenterProps>(({ background, isMobile, transparency }) => ({
-  position: isMobile ? 'fixed' : 'absolute',
+const SpinCenter = styled('div')<SpinCenterProps>(({ background, transparency }) => ({
+  position: 'absolute',
+  overflow: 'hidden',
+  '@media (prefers-reduced-motion: reduce)': {
+    '& .MuiSkeleton-root': { animation: 'none' },
+  },
   zIndex: 100,
   left: 0,
   right: 0,
@@ -19,11 +22,6 @@ const SpinCenter = styled('div')<SpinCenterProps>(({ background, isMobile, trans
   alignItems: 'center',
   backgroundColor: background || `rgba(255, 255, 255, ${transparency})`,
 }));
-
-const SpinTip = styled.div({
-  color: '#0072E5',
-  marginTop: '12px',
-});
 
 interface SpinContextProps {
   height?: number | string;
@@ -37,4 +35,4 @@ const SpinContext = styled('div')<SpinContextProps>(({ height, isFlex = true }) 
   display: isFlex ? 'flex' : 'block',
 }));
 
-export { SpinCenter, SpinContext, SpinTip };
+export { SpinCenter, SpinContext };
