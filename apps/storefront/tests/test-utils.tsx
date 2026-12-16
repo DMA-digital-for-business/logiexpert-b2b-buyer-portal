@@ -1,6 +1,6 @@
 import { ComponentProps, PropsWithChildren, Suspense, useContext, useEffect } from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, RenderOptions } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -9,6 +9,7 @@ import { Mock } from 'vitest';
 import B3GlobalTip from '@/components/B3GlobalTip';
 import B3LayoutTip from '@/components/layout/B3LayoutTip';
 import { LangProvider } from '@/lib/lang';
+import en from '@/lib/lang/locales/en.json';
 import { DynamicallyVariableProvider } from '@/shared/dynamicallyVariable';
 import { GlobalContext, GlobalProvider } from '@/shared/global';
 import { GlobalState } from '@/shared/global/context/config';
@@ -20,6 +21,8 @@ interface ExtendedRenderOptions extends Omit<RenderOptions, 'queries'> {
   preloadedState?: Partial<RootState>;
   initialEntries?: ComponentProps<typeof MemoryRouter>['initialEntries'];
   store?: AppStore;
+  /** Use the portal's locale selection instead of the English test fixtures. */
+  useStoreLocale?: boolean;
 }
 
 function NavigationSpy({ children, spy }: PropsWithChildren<{ spy: Mock }>) {
@@ -61,6 +64,7 @@ export const renderWithProviders = (
   extendedRenderOptions: Partial<ExtendedRenderOptions> = {},
 ) => {
   const {
+    useStoreLocale = false,
     preloadedState = {},
     initialGlobalContext = {},
     initialEntries,
@@ -82,7 +86,7 @@ export const renderWithProviders = (
             <MemoryRouter initialEntries={initialEntries}>
               <MockGlobalProvider payload={initialGlobalContext} />
               <Provider store={store}>
-                <LangProvider>
+                <LangProvider customText={useStoreLocale ? undefined : en}>
                   <DynamicallyVariableProvider>
                     <B3LayoutTip />
                     <B3GlobalTip />
