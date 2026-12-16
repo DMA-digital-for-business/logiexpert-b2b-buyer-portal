@@ -43,6 +43,7 @@ jobs:
 
       - name: Build storefront
         env:
+          VITE_SENTRY_ENVIRONMENT: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
           VITE_ASSETS_ABSOLUTE_PATH: ${{ vars.VITE_ASSETS_ABSOLUTE_PATH }}
           VITE_B2B_URL: ${{ vars.VITE_B2B_URL }}
           VITE_DISABLE_BUILD_HASH: ${{ vars.VITE_DISABLE_BUILD_HASH }}

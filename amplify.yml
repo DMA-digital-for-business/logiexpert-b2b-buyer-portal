@@ -16,7 +16,10 @@ frontend:
 
         # Crea il file .env.production dalle Amplify env vars
         - |
+          sentry_env=staging
+          if [ "$AWS_BRANCH" = "main" ]; then sentry_env=production; fi
           cat > apps/storefront/.env.production << EOF
+          VITE_SENTRY_ENVIRONMENT=${VITE_SENTRY_ENVIRONMENT:-$sentry_env}
           VITE_B2B_URL=${VITE_B2B_URL}
           VITE_LOCAL_APP_CLIENT_ID=${VITE_LOCAL_APP_CLIENT_ID}
           VITE_IS_LOCAL_ENVIRONMENT=${VITE_IS_LOCAL_ENVIRONMENT}

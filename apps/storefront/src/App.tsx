@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { HashRouter } from "react-router";
+import { HashRouter } from 'react-router';
 
 import B3GlobalTip from '@/components/B3GlobalTip';
 import GlobalDialog from '@/components/extraTip/GlobalDialog';
@@ -190,12 +190,16 @@ export default function App() {
         // as some fetches depend on the store config or feature flags being present
         await getStoreConfigs(styleDispatch, dispatch);
 
-        await Promise.allSettled([
+        const results = await Promise.allSettled([
           getGlobalStoreTax(),
           setStorefrontConfig(dispatch),
           getStoreSettings(),
           getCompanyInfo(role, b2bId),
         ]);
+
+        results.forEach((result) => {
+          if (result.status === 'rejected') b2bLogger.error(result.reason);
+        });
 
         const userInfo = {
           role: Number(role),
@@ -205,6 +209,8 @@ export default function App() {
           const info = await getCurrentCustomerInfo().catch((error) => {
             if (isCompanyError(error)) {
               gotoPage(`/login?loginFlag=${error.reason}`);
+            } else {
+              b2bLogger.error(error);
             }
           });
           if (info) {
