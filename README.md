@@ -177,6 +177,76 @@ The local `apps/storefront/.env` file is ignored by Git and is used only for loc
 not upload it or commit it. Variables prefixed with `VITE_` are included in the client-side bundle
 at build time and must never contain passwords, private API keys, or other sensitive values.
 
+### Download delle fatture tramite backend
+
+Il pulsante **Scarica fattura** nella lista ordini e nel dettaglio ordine, su desktop e mobile,
+viene mostrato quando
+`VITE_INVOICE_API_URL` e `VITE_LOCAL_APP_CLIENT_ID` sono configurati.
+Entrambi sono valori pubblici: configurarli in `apps/storefront/.env` per lo sviluppo e come
+variabili degli ambienti GitHub `staging` e `production` per il deployment.
+Serve una nuova build dopo ogni modifica. Il base URL di staging è `https://s36jgajl1g.execute-api.eu-central-1.amazonaws.com/staging` (il percorso distingue maiuscole e minuscole).
+Il client ID deve essere configurato prima di attivare il pulsante. Il vecchio pulsante
+Visualizza/Stampa fattura nel dettaglio ordine è stato rimosso.
+
+Al click il portale Stencil recupera un nuovo JWT da
+`/customer/current.jwt?app_client_id=<VITE_LOCAL_APP_CLIENT_ID>` usando la sessione dello storefront.
+Il client ID deve appartenere all’app BigCommerce il cui client secret è posseduto dal backend.
+Il JWT non viene memorizzato e l’email non viene ricavata o inviata dal frontend.
+
+Richiesta (come nella curl fornita dal backend):
+
+```http
+GET <VITE_INVOICE_API_URL>/orders/{order_id}/invoice/download
+Authorization: Bearer <BigCommerce Current Customer JWT>
+
+```
+
+Il portale gestisce risposte `200` con
+`Content-Type: application/pdf` oppure `application/octet-stream` tramite un URL locale temporaneo,
+usando il nome di `Content-Disposition` se disponibile oppure `fattura-ordine-{order_id}.pdf`.
+Gli URL temporanei vengono rilasciati dopo l'avvio del download. Un redirect `302` verso
+Odoo non equivale a una risposta PDF dell'API: nel browser sia la risposta di redirect
+sia la destinazione devono soddisfare CORS. Una curl riuscita non verifica questi requisiti.
+
+Per il download da browser è preferibile restituire direttamente questa risposta, già
+supportata dal frontend, anziché un `302`:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Access-Control-Allow-Origin: https://rd-software-srl-sandbox.mybigcommerce.com
+Vary: Origin
+
+{"downloadUrl":"https://<host-odoo>/web/content/<id>?download=true&access_token=<token>"}
+```
+
+L'origine è quella dello storefront autorizzato per l'ambiente; quella indicata è il sandbox.
+Il link può anche puntare a S3. In questo caso il portale segue direttamente il link HTTPS
+restituito tramite `window.location.assign(downloadUrl)` nella finestra corrente, senza
+inoltrare il JWT né leggere il PDF via fetch. Non viene aperta una nuova scheda o finestra.
+La risposta del link deve restituire
+`Content-Disposition: attachment; filename="fattura.pdf"` per avviare il download anche tra
+domini diversi. Il backend deve impostare
+questo header in Odoo, nell’oggetto S3 o nel link prefirmato e può usare link con scadenza breve.
+
+Il backend verifica firma, scadenza, audience e store del JWT, ricava l’email dal payload
+verificato e controlla che il cliente abbia accesso all’ordine, considerando i permessi B2B.
+Poi recupera la fattura Odoo tramite l’ordine `x_bigcommerce_order_id` e restituisce il PDF
+o un link HTTPS di download.
+Client secret BigCommerce e credenziali Odoo vengono conservati esclusivamente sul backend.
+
+Il backend deve consentire CORS dal dominio dello storefront per `GET`/`OPTIONS` e l’header
+`Authorization`, ed esporre `Content-Disposition` tramite `Access-Control-Expose-Headers`
+per consentire al portale di leggere il nome del file. Anche la destinazione di eventuali
+redirect deve consentire la lettura via CORS. Le risposte `401`, `403` e `404` sono visualizzate rispettivamente
+come sessione da rinnovare, accesso negato e fattura non disponibile. Errori di rete o risposte
+invalide mostrano un messaggio e consentono di riprovare.
+Gli header CORS devono essere presenti sulle risposte effettive, anche di errore: configurarli
+solo su `OPTIONS` non è sufficiente. Questo include le risposte `401`/`403` generate da API
+Gateway prima dell'esecuzione del backend. `redirect: 'manual'` non permette di leggere `Location`
+di un redirect cross-origin, perché fetch restituisce una risposta `opaqueredirect`.
+
 The deployment jobs for the same branch run sequentially to prevent concurrent uploads to the same
 destination. A failed build or a missing/invalid FTP setting stops the workflow before the remote
 directory is synchronized. During synchronization, the workflow reports the number and total size

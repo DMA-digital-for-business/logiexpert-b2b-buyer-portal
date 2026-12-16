@@ -1,4 +1,12 @@
 {
+  "orders.invoice.signInRequired": "Sign in again to download the invoice.",
+  "orders.invoice.title": "Invoice",
+  "orders.invoice.download": "Download invoice",
+  "orders.invoice.downloadForOrder": "Download invoice for order {orderId}",
+  "orders.invoice.downloading": "Downloading…",
+  "orders.invoice.unavailable": "Invoice not yet available.",
+  "orders.invoice.accessDenied": "You do not have access to this invoice.",
+  "orders.invoice.requestFailed": "Could not download the invoice. Try again or contact support.",
   "global.tips.loading": "Loading...",
   "global.button.back": "Back",
   "global.button.next": "Continue",

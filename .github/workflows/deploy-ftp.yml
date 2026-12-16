@@ -48,6 +48,7 @@ jobs:
           VITE_DISABLE_BUILD_HASH: ${{ vars.VITE_DISABLE_BUILD_HASH }}
           VITE_IS_LOCAL_ENVIRONMENT: ${{ vars.VITE_IS_LOCAL_ENVIRONMENT }}
           VITE_LOCAL_APP_CLIENT_ID: ${{ vars.VITE_LOCAL_APP_CLIENT_ID }}
+          VITE_INVOICE_API_URL: ${{ vars.VITE_INVOICE_API_URL }}
         run: yarn build
 
       - name: Replace WebDAV folder with dist
