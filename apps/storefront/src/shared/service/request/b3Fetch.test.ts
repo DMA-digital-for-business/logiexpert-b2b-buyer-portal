@@ -30,7 +30,11 @@ it('cancels reads only on final page exit and leaves mutations alone', async () 
   const write = fetchMock.mock.calls[1][1].signal;
   window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
   expect(read?.aborted).toBe(false);
+  fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  const interrupted = request.graphqlBC({ query: 'query getCart { site { cart { id } } }' });
+  await Promise.resolve();
   window.dispatchEvent(new PageTransitionEvent('pagehide'));
+  await expect(interrupted).rejects.toMatchObject({ name: 'AbortError' });
   expect(read?.aborted).toBe(true);
   expect(write).toBeUndefined();
 });
