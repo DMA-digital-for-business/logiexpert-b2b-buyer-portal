@@ -9,6 +9,9 @@
   "resolutions": {
     "@types/react": "18.3.31"
   },
+  "overrides": {
+    "@types/react": "18.3.31"
+  },
   "packageManager": "yarn@1.22.22+sha256.c17d3797fb9a9115bf375e31bfd30058cac6bc9c3b8807a3d8cb2094794b51ca",
   "scripts": {
     "build": "turbo run build",
@@ -20,9 +23,9 @@
     "clean:node-modules": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
   },
   "devDependencies": {
-    "eslint": "^10.9.1",
-    "prettier": "^3.6.2",
-    "turbo": "^2.9.14"
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14"
   },
   "engines": {
     "node": ">=22.16.0"

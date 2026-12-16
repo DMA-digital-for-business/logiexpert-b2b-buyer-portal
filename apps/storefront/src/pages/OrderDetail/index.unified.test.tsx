@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams } from "react-router";
+import { useParams } from 'react-router';
 import { set } from 'lodash-es';
 import {
   buildCompanyStateWith,
@@ -32,7 +32,7 @@ import { Currency, CustomerRole } from '@/types';
 import { DigitalDownloadElementsResponse } from './components/getDigitalDownloadElements';
 import OrderDetails from '.';
 
-vi.mock('react-router-dom');
+vi.mock('react-router');
 
 const { server } = startMockServer();
 
