@@ -97,7 +97,10 @@ export default function B3HoverButton(props: B3HoverButtonProps) {
         position: 'fixed',
         display: 'flex',
         justifyContent: buttonLocation.horizontal === 'left' ? 'flex-start' : 'flex-end',
-        zIndex: '99999999993',
+        zIndex: 999,
+        'body.has-activeModal &, body.is-closingModal &': { display: 'none' },
+        // A nested Reveal can close while the confirmation remains open.
+        'body:has(.modal.open) &': { display: 'none' },
         width: 'auto',
         ...positionStyles,
       }}
