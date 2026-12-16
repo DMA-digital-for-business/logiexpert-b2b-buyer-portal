@@ -206,7 +206,7 @@ function UserManagement() {
   }, [filterSearch, filterSearch.companyRoleId]);
 
   return (
-    <B3Spin isSpinning={isRequestLoading}>
+    <B3Spin pageSkeleton isSpinning={isRequestLoading}>
       <Box
         sx={{
           display: 'flex',

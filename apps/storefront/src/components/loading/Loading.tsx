@@ -1,41 +1,76 @@
-import { Box, Typography } from '@mui/material';
+import { useId } from 'react';
+import { Box, Skeleton, Stack } from '@mui/material';
 
 import { useB3Lang } from '@/lib/lang';
 
 interface LoadingProps {
   backColor?: string;
+  embedded?: boolean;
 }
 
-function Loading({ backColor }: LoadingProps) {
+function Loading({ backColor, embedded = false }: LoadingProps) {
   const b3Lang = useB3Lang();
+  const labelId = useId();
 
   return (
     <Box
+      role="progressbar"
+      aria-labelledby={labelId}
       sx={{
-        width: '100%',
-        height: '100%',
-        position: 'fixed',
-        top: 0,
-        left: 0,
+        position: embedded ? 'absolute' : 'fixed',
+        inset: 0,
+        overflow: 'hidden',
         backgroundColor: backColor || 'background.default',
-        zIndex: 99999999995,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
+        zIndex: embedded ? 100 : 99999999995,
+        '@media (prefers-reduced-motion: reduce)': {
+          '& .MuiSkeleton-root': { animation: 'none' },
+        },
       }}
     >
-      <Typography
-        role="progressbar"
+      <span id={labelId} hidden>
+        {b3Lang('global.tips.loading')}
+      </span>
+      <Box
+        aria-hidden="true"
         sx={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          color: 'black',
+          boxSizing: 'border-box',
+          maxWidth: 1775,
+          mx: 'auto',
+          display: 'flex',
+          gap: '50px',
+          p: embedded ? 0 : '32px 63px',
+          '@media (max-width: 768px)': { p: embedded ? 0 : '20px 16px' },
         }}
       >
-        {b3Lang('global.tips.loading')}
-      </Typography>
+        {!embedded && (
+          <Stack
+            spacing={3}
+            sx={{ flex: '0 0 200px', '@media (max-width: 768px)': { display: 'none' } }}
+          >
+            <Skeleton variant="rounded" width={144} height={44} />
+            {['72%', '90%', '66%', '80%', '64%', '74%'].map((width) => (
+              <Skeleton key={width} variant="rounded" width={width} height={18} />
+            ))}
+          </Stack>
+        )}
+        <Stack spacing={3} sx={{ flex: 1, minWidth: 0 }}>
+          {!embedded && <Skeleton variant="rounded" width="42%" height={36} />}
+          <Stack direction="row" justifyContent="space-between">
+            <Skeleton variant="rounded" width="48%" height={40} />
+            <Skeleton variant="rounded" width="24%" height={40} />
+          </Stack>
+          {['52%', '72%', '60%', '68%', '56%', '64%'].map((width) => (
+            <Stack key={width} direction="row" alignItems="center" spacing={2}>
+              <Skeleton variant="rounded" width={44} height={44} />
+              <Stack spacing={1} sx={{ flex: 1 }}>
+                <Skeleton variant="rounded" width={width} height={16} />
+                <Skeleton variant="rounded" width="36%" height={12} />
+              </Stack>
+              <Skeleton variant="rounded" width="16%" height={22} />
+            </Stack>
+          ))}
+        </Stack>
+      </Box>
     </Box>
   );
 }

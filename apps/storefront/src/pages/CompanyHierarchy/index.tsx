@@ -62,7 +62,7 @@ function CompanyHierarchy() {
   };
 
   return (
-    <B3Spin isSpinning={loading}>
+    <B3Spin pageSkeleton isSpinning={loading}>
       <Box
         sx={{
           display: 'flex',

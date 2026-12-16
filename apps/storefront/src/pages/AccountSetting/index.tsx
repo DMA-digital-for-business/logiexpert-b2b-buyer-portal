@@ -335,7 +335,7 @@ function AccountSetting() {
   }, [accountInfoFormFields, b3Lang]);
 
   return (
-    <B3Spin isSpinning={isLoading} background={backgroundColor}>
+    <B3Spin pageSkeleton isSpinning={isLoading} background={backgroundColor}>
       <Box>
         {isDisplayUpgradeBanner && <UpgradeBanner />}
         <Box

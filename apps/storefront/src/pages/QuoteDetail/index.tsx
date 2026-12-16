@@ -823,7 +823,7 @@ function QuoteDetail() {
   const shouldHidePrice = isBackorderEnabled ? shouldHidePrices : isHideQuoteCheckout;
 
   return (
-    <B3Spin isSpinning={isRequestLoading || quoteCheckoutLoading}>
+    <B3Spin pageSkeleton isSpinning={isRequestLoading || quoteCheckoutLoading}>
       <Box
         sx={{
           display: 'flex',

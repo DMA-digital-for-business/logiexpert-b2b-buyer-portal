@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { CircularProgress, useTheme } from '@mui/material';
 
+import Loading from '@/components/loading/Loading';
 import { useMobile } from '@/hooks/useMobile';
 import { useB3Lang } from '@/lib/lang';
 
@@ -9,6 +10,7 @@ import { SpinCenter, SpinContext, SpinTip } from './styled';
 interface B3SpinProps {
   isSpinning: boolean | undefined;
   children: ReactNode;
+  pageSkeleton?: boolean;
   tip?: string;
   size?: number;
   thickness?: number & undefined;
@@ -23,6 +25,7 @@ export default function B3Spin(props: B3SpinProps) {
   const {
     isSpinning,
     children,
+    pageSkeleton,
     tip = 'loading',
     size,
     thickness,
@@ -41,8 +44,13 @@ export default function B3Spin(props: B3SpinProps) {
   const b3Lang = useB3Lang();
 
   return (
-    <SpinContext isFlex={isFlex} height={spinningHeight}>
-      {isSpinning && (
+    <SpinContext
+      isFlex={isFlex}
+      height={spinningHeight}
+      style={isSpinning && pageSkeleton ? { minHeight: 'min(480px, 60vh)' } : undefined}
+    >
+      {isSpinning && pageSkeleton && <Loading embedded backColor={background} />}
+      {isSpinning && !pageSkeleton && (
         <SpinCenter background={background} isMobile={isMobile} transparency={transparency}>
           {!isCloseLoading && (
             <CircularProgress role="progressbar" size={size || 40} thickness={thickness || 2} />

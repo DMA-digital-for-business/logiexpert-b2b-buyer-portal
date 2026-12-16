@@ -459,7 +459,7 @@ function Order({ isCompanyOrder = false }: OrderProps) {
     : legacyGoToDetail;
 
   return (
-    <B3Spin isSpinning={isFetching}>
+    <B3Spin pageSkeleton isSpinning={isFetching}>
       <Box
         sx={{
           display: 'flex',

@@ -888,7 +888,7 @@ function ShoppingListDetails({ setOpenPage }: PageProps) {
                   }
             }
           >
-            <B3Spin isSpinning={isRequestLoading} spinningHeight="auto">
+            <B3Spin pageSkeleton isSpinning={isRequestLoading} spinningHeight="auto">
               <Grid
                 item
                 sx={

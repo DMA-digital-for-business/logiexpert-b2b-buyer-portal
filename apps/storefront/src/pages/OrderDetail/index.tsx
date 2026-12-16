@@ -295,7 +295,7 @@ function OrderDetail() {
   };
 
   return (
-    <B3Spin isSpinning={isRequestLoading} background="rgba(255,255,255,0.2)">
+    <B3Spin pageSkeleton isSpinning={isRequestLoading}>
       <Box
         sx={{
           overflow: 'auto',

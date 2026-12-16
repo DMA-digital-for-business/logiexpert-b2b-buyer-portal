@@ -829,7 +829,7 @@ function Invoice() {
   });
 
   return (
-    <B3Spin isSpinning={isRequestLoading}>
+    <B3Spin pageSkeleton isSpinning={isRequestLoading}>
       <Box
         sx={{
           overflowX: 'auto',

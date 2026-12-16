@@ -825,7 +825,7 @@ function QuoteDraft({ setOpenPage }: PageProps) {
   }, [isEdit, shippingSameAsBilling, quoteInfoOrigin.billingAddress]);
 
   return (
-    <B3Spin isSpinning={loading}>
+    <B3Spin pageSkeleton isSpinning={loading}>
       <Box
         sx={{
           mb: '60px',
