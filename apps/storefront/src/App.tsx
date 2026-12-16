@@ -49,7 +49,14 @@ const FONT_URL = 'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700
 export default function App() {
   const showPageMask = usePageMask();
   const {
-    state: { quoteConfig, storefrontConfig, productQuoteEnabled, registerEnabled, bcLanguage },
+    state: {
+      quoteConfig,
+      storefrontConfig,
+      productQuoteEnabled,
+      cartQuoteEnabled,
+      registerEnabled,
+      bcLanguage,
+    },
     dispatch,
   } = useContext(GlobalContext);
 
@@ -416,6 +423,7 @@ export default function App() {
       <B3MasqueradeGlobalTip setOpenPage={setOpenPage} isOpen={isOpen} />
       <B3CompanyHierarchyExternalButton setOpenPage={setOpenPage} isOpen={isOpen} />
       <B3HoverButton
+        cartQuoteEnabled={cartQuoteEnabled}
         isOpen={isOpen}
         productQuoteEnabled={productQuoteEnabled}
         setOpenPage={setOpenPage}

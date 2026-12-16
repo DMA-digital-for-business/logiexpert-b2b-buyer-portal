@@ -6,7 +6,7 @@ import {
 } from '@/pages/quote/shared/getQuoteValidationErrorMessage';
 import { type SetOpenPage } from '@/pages/SetOpenPage';
 import { searchProducts } from '@/shared/service/b2b';
-import { GetCart, getCart } from '@/shared/service/bc/graphql/cart';
+import { getCart } from '@/shared/service/bc/graphql/cart';
 import { store } from '@/store';
 import { getProductOptionList, isAllRequiredOptionFilled } from '@/utils/b3AddToShoppingList';
 import b2bLogger from '@/utils/b3Logger';
@@ -132,10 +132,7 @@ const getCartProducts = (lineItems: LineItemsProps) =>
       { cartProductsList: [], noSkuProducts: [] },
     );
 
-const addProductsToDraftQuote = async (
-  products: LineItem[],
-  cartId?: string,
-) => {
+const addProductsToDraftQuote = async (products: LineItem[], cartId?: string) => {
   // filter out products without SKU or variantId
   const productsWithSKUOrVariantId = products.filter(
     ({ sku, variantEntityId }) => sku || !Number.isNaN(Number(variantEntityId)),
@@ -166,51 +163,67 @@ const addProductsToDraftQuote = async (
   const productsListSearch = conversionProductsList(productsSearch);
   const productsList = await calculateProductsPrice(productsWithSKUOrVariantId, productsListSearch);
 
-  const isSuccess = validProductQty(productsList);
-  if (isSuccess) {
-    addQuoteDraftProducts(productsList);
-  }
+  if (!productsList.length) return 'empty';
+  if (!validProductQty(productsList)) return 'limit';
 
-  if (isSuccess) {
-    // Save the shopping cart id, used to clear the shopping cart after submitting the quote
-    if (cartId) B3LStorage.set('cartToQuoteId', cartId);
-  }
+  addQuoteDraftProducts(productsList);
+  // Used to clear the cart only after the quote is submitted.
+  if (cartId) B3LStorage.set('cartToQuoteId', cartId);
+  return productsList.length < products.length ? 'partial' : 'added';
 };
 
 const addProductsFromCartToQuote = (b3Lang: LangFormatFunction) => {
-  const addToQuote = async (cartInfoWithOptions: GetCart) => {
+  const addToQuote = async (cartId?: string) => {
     try {
-      if (!cartInfoWithOptions.data.site.cart) {
+      const { data } = await getCart(cartId);
+      if (!data.site.cart) {
         globalSnackbar.error(b3Lang('pdp.cartToQuote.error.notFound'));
         return;
       }
 
-      const { lineItems, entityId } = cartInfoWithOptions.data.site.cart;
-
+      const { lineItems, entityId } = data.site.cart;
       const { cartProductsList, noSkuProducts } = getCartProducts(lineItems);
-
-      if (noSkuProducts.length > 0) {
-        globalSnackbar.error(b3Lang('quoteDraft.notification.cantAddProductsNoSku'));
-      }
-
-      if (cartProductsList.length === 0) {
-        globalSnackbar.error(b3Lang('pdp.cartToQuote.error.empty'));
-      }
-      if (noSkuProducts.length === cartProductsList.length) return;
-
-      const newCartProductsList = cartProductsList.filter(
+      const products = cartProductsList.filter(
         (product: PhysicalItemProps) => !product.parentEntityId,
       );
-      await addProductsToDraftQuote(newCartProductsList, entityId);
+      if (!products.length) {
+        globalSnackbar.error(
+          noSkuProducts.length
+            ? b3Lang('quoteDraft.notification.cantAddProductsNoSku')
+            : b3Lang('pdp.cartToQuote.error.empty'),
+        );
+        return;
+      }
+
+      const result = await addProductsToDraftQuote(products, entityId);
+      if (result === 'limit') {
+        globalSnackbar.error(b3Lang('global.notification.maximumPurchaseExceed'));
+        return;
+      }
+      if (result === 'empty') {
+        globalSnackbar.error(b3Lang('pdp.cartToQuote.error.failed'));
+        return;
+      }
+
+      const action = {
+        label: b3Lang('global.customStyles.floatingAction'),
+        onClick: () => window.b2b.utils.openPage('DRAFT_QUOTE'),
+      };
+      if (noSkuProducts.length || result === 'partial') {
+        globalSnackbar.warning(b3Lang('pdp.cartToQuote.partial'), { action });
+      } else {
+        globalSnackbar.success(b3Lang('pdp.cartToQuote.success'), { action });
+      }
     } catch (e) {
       b2bLogger.error(e);
+      globalSnackbar.error(b3Lang('pdp.cartToQuote.error.failed'));
     } finally {
       removeLoading();
     }
   };
 
-  const addToQuoteFromCookie = () => getCart().then(addToQuote);
-  const addToQuoteFromCart = (cartId: string) => getCart(cartId).then(addToQuote);
+  const addToQuoteFromCookie = () => addToQuote();
+  const addToQuoteFromCart = (cartId: string) => addToQuote(cartId);
 
   return {
     addToQuoteFromCookie,

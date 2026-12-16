@@ -41,8 +41,10 @@ interface HeadlessControllerProps {
   setOpenPage: SetOpenPage;
 }
 
-export interface FormattedQuoteItem
-  extends Omit<QuoteItem['node'], 'optionList' | 'calculatedValue' | 'productsSearch'> {
+export interface FormattedQuoteItem extends Omit<
+  QuoteItem['node'],
+  'optionList' | 'calculatedValue' | 'productsSearch'
+> {
   optionSelections: {
     optionId: string | number;
     optionValue: number;
@@ -92,9 +94,7 @@ export default function HeadlessController({ setOpenPage }: HeadlessControllerPr
   const {
     state: { addQuoteBtn, shoppingListBtn, addToAllQuoteBtn },
   } = useContext(CustomStyleContext);
-  const { addToQuoteFromCart, addToQuoteFromCookie } = addProductsFromCartToQuote(
-    b3Lang,
-  );
+  const { addToQuoteFromCart, addToQuoteFromCookie } = addProductsFromCartToQuote(b3Lang);
 
   const {
     registerEnabled,
@@ -162,7 +162,7 @@ export default function HeadlessController({ setOpenPage }: HeadlessControllerPr
               sku: await getSku(item),
             };
 
-            return addProductsToDraftQuote([productWithSku]);
+            await addProductsToDraftQuote([productWithSku]);
           },
           addProductsFromCart: addToQuoteFromCookie,
           addProductsFromCartId: addToQuoteFromCart,
@@ -174,7 +174,7 @@ export default function HeadlessController({ setOpenPage }: HeadlessControllerPr
               })),
             );
 
-            return addProductsToDraftQuote(products);
+            await addProductsToDraftQuote(products);
           },
           getQuoteConfigs: () => quoteConfig,
           getCurrent: () => ({ productList }),

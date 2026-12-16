@@ -1,4 +1,8 @@
 {
+  "global.customStyles.floatingAction": "Completar presupuesto",
+  "pdp.cartToQuote.success": "Artículos añadidos al borrador del presupuesto.",
+  "pdp.cartToQuote.partial": "Solo se añadieron algunos artículos. Revisa el borrador.",
+  "pdp.cartToQuote.error.failed": "No se pudieron añadir los artículos al presupuesto. Inténtalo de nuevo.",
   "orders.invoice.signInRequired": "Inicia sesión de nuevo para descargar la factura.",
   "orders.invoice.title": "Factura",
   "orders.invoice.download": "Descargar factura",

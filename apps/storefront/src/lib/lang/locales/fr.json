@@ -1,4 +1,8 @@
 {
+  "global.customStyles.floatingAction": "Finaliser le devis",
+  "pdp.cartToQuote.success": "Articles ajoutés au brouillon du devis.",
+  "pdp.cartToQuote.partial": "Seuls certains articles ont été ajoutés. Vérifiez le brouillon.",
+  "pdp.cartToQuote.error.failed": "Impossible d’ajouter les articles au devis. Réessayez.",
   "orders.invoice.signInRequired": "Reconnectez-vous pour télécharger la facture.",
   "orders.invoice.title": "Facture",
   "orders.invoice.download": "Télécharger la facture",
